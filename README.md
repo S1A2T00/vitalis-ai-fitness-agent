@@ -6,12 +6,12 @@ AI health & fitness assistant: React + Node, Firebase login, PostgreSQL, Gemini.
 
 | | URL |
 |---|---|
-| **App** | https://vitalis-psi-lac.vercel.app |
-| API | https://vitalis-api-i3k9.onrender.com |
-| API health | https://vitalis-api-i3k9.onrender.com/api/health |
-|** APP EC2 Live** |https://vitalis-agent.duckdns.org/#/login |
-Frontend on Vercel, API on Render, database on Neon. The API sleeps when idle on
-Render's free plan, so the first request can take about a minute.
+| **App** | https://vitalis-web-one.vercel.app |
+| API | https://vitalis-api-gray.vercel.app |
+| API health | https://vitalis-api-gray.vercel.app/api/health |
+| **App on EC2** | https://vitalis-agent.duckdns.org/#/login |
+
+Frontend and API on Vercel (the API runs as a serverless function), database on Neon.
 
 ## Run it
 
@@ -53,22 +53,38 @@ Every push and pull request runs `.github/workflows/ci-cd.yml`:
 
 CodeQL and Dependabot also run. Scan results appear under **Security → Code scanning**.
 
-## Deploy: Neon (database) + Render (API) + Vercel (frontend)
+## Deploy: Neon (database) + Vercel (API and frontend)
 
-1. **Neon** – create a project, then copy the **direct** connection string
-   (the host must *not* contain `-pooler`; migrations need a session lock).
-   Add `?sslmode=require` if it isn't there. Tables are created on first start.
-2. **Render** – New → **Blueprint** → this repo (uses `render.yaml`), or New → Web
-   Service → Docker. Health check `/api/health`. Set `DATABASE_URL`, `GEMINI_API_KEY`,
+Two Vercel projects are deployed from the repo root with the Vercel CLI: the API
+uses `vercel.api.json` (entry `server/vercel.mjs`), the frontend uses `vercel.json`
+(Vite). `.vercelignore` keeps `.env`, key files and `node_modules` out of both uploads.
+
+1. **Neon** – create a project and copy both connection strings: the **pooled** one
+   (host contains `-pooler`) for the app, and the **direct** one for migrations, which
+   need a session lock. Tables are created on the first request.
+2. **API** – create a Vercel project (e.g. `vitalis-api`) and set its production env vars:
+   `DATABASE_URL` (pooled), `DATABASE_URL_UNPOOLED` (direct), `GEMINI_API_KEY`,
    `FIREBASE_*` (service account base64-encoded), `ADMIN_EMAILS`, and
-   `CORS_ORIGINS=https://<your-app>.vercel.app`.
-3. **Vercel** – New Project → this repo (uses `vercel.json`, Vite). Set
-   `VITE_API_URL=https://<your-api>.onrender.com`, then deploy.
-4. **Firebase** → Authentication → Settings → Authorized domains → add the Vercel domain.
-5. Put the final Vercel URL in Render's `CORS_ORIGINS` (comma-separate several; a
-   `*` may stand for a subdomain fragment, e.g. `https://vitalis-*.vercel.app` for previews).
+   `CORS_ORIGINS=https://<your-app>.vercel.app`. Then deploy:
 
-Render's free plan sleeps after ~15 min idle; the first request then takes ~1 minute.
+   ```bash
+   vercel deploy --prod --yes -A vercel.api.json --project vitalis-api
+   ```
+
+3. **Frontend** – create a second project (e.g. `vitalis-web`), set
+   `VITE_API_URL=https://<your-api>.vercel.app`, then deploy:
+
+   ```bash
+   vercel deploy --prod --yes --project vitalis-web
+   ```
+
+4. **Firebase** → Authentication → Settings → Authorized domains → add the frontend domain.
+5. Put the final frontend URL in the API's `CORS_ORIGINS` and redeploy the API
+   (comma-separate several; a `*` may stand for a subdomain fragment, e.g.
+   `https://vitalis-*.vercel.app` for previews).
+
+Vercel env vars apply to production only unless you add them for Preview too.
+`render.yaml` is kept for running the API on Render instead.
 
 ## Deploy on a server
 
