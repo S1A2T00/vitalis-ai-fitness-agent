@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "version": 2,
+  "builds": [
+    {
+      "src": "server/vercel.mjs",
+      "use": "@vercel/node",
+      "config": { "includeFiles": ["constants.ts"], "maxDuration": 120 }
+    }
+  ],
+  "routes": [{ "src": "/(.*)", "dest": "server/vercel.mjs" }]
+}

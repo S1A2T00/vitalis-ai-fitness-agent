@@ -1,10 +1,20 @@
-# Only the frontend goes to Vercel. Never upload secrets or the backend.
+# Shared by the two Vercel projects deployed from this folder:
+#   frontend: vercel.json (Vite build -> dist)
+#   API:      vercel.api.json (server/vercel.mjs), deployed with -A vercel.api.json
+# Never upload secrets, keys, local databases or installed dependencies.
 .env
 .env.*
 *.pem
+*.key
 *firebase-adminsdk*.json
 *serviceAccount*.json
-server/
+*.db
+*.sqlite
+*.sqlite3
+.venv/
+venv/
+node_modules/
+dist/
 tests/
 scripts/
 deploy/
@@ -12,5 +22,3 @@ deploy/
 Dockerfile
 docker-compose*.yml
 render.yaml
-node_modules/
-dist/

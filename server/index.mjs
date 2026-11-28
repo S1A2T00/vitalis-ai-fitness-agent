@@ -306,7 +306,7 @@ async function serveFrontend(req, res, pathname) {
   res.end(req.method === "HEAD" ? undefined : data);
 }
 
-const server = http.createServer(async (req, res) => {
+export async function handleRequest(req, res) {
   try {
     const pathname = decodeURIComponent(
       new URL(req.url, "http://localhost").pathname
@@ -420,8 +420,12 @@ const server = http.createServer(async (req, res) => {
         : "AI request failed. Check the server API key, model access and quota.",
     });
   }
-});
+}
 
+// On Vercel the platform calls handleRequest via server/vercel.mjs; there is
+// no long-running server to start, so the rest only runs on Docker/Render/local.
+if (!process.env.VERCEL) {
+const server = http.createServer(handleRequest);
 server.requestTimeout = 120000;
 server.headersTimeout = 15000;
 
@@ -444,4 +448,5 @@ for (const signal of ["SIGTERM", "SIGINT"]) {
     server.close(() => db.pool.end().finally(() => process.exit(0)));
     setTimeout(() => process.exit(1), 10000).unref();
   });
+}
 }
