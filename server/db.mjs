@@ -80,8 +80,13 @@ const migrations = [
   },
 ];
 
-export async function migrate() {
-  const client = await pool.connect();
+// `url` lets serverless deploys run migrations over a direct (non-pooler)
+// connection: the session advisory lock below is unsafe through PgBouncer's
+// transaction pooling, which the app's own pooled DATABASE_URL uses there.
+export async function migrate(url) {
+  const direct = url ? new pg.Client({ connectionString: url, ...(ssl === undefined ? {} : { ssl }) }) : null;
+  if (direct) await direct.connect();
+  const client = direct || (await pool.connect());
   try {
     // Advisory lock so several app instances starting together don't race.
     await client.query("SELECT pg_advisory_lock(727274001)");
@@ -113,7 +118,8 @@ export async function migrate() {
     }
   } finally {
     await client.query("SELECT pg_advisory_unlock(727274001)").catch(() => {});
-    client.release();
+    if (direct) await direct.end().catch(() => {});
+    else client.release();
   }
 }
 
