@@ -12,7 +12,9 @@
     "lint": "eslint . --max-warnings=0",
     "typecheck": "tsc --noEmit -p .",
     "test": "node --test --test-concurrency=1 \"tests/**/*.test.mjs\"",
-    "check": "npm run lint && npm run typecheck && npm test"
+    "check": "npm run lint && npm run typecheck && npm test",
+    "deploy:api": "vercel deploy --prod --yes --local-config vercel.api.json --project vitalis-api",
+    "deploy:web": "vercel deploy --prod --yes --local-config vercel.json --project vitalis-web"
   },
   "dependencies": {
     "@google/genai": "^1.40.0",

@@ -68,20 +68,23 @@ uses `vercel.api.json` (entry `server/vercel.mjs`), the frontend uses `vercel.js
    `CORS_ORIGINS=https://<your-app>.vercel.app`. Then deploy:
 
    ```bash
-   vercel deploy --prod --yes -A vercel.api.json --project vitalis-api
+   npm run deploy:api   # = vercel deploy --prod --yes --local-config vercel.api.json --project vitalis-api
    ```
 
 3. **Frontend** – create a second project (e.g. `vitalis-web`), set
    `VITE_API_URL=https://<your-api>.vercel.app`, then deploy:
 
    ```bash
-   vercel deploy --prod --yes --project vitalis-web
+   npm run deploy:web   # = vercel deploy --prod --yes --local-config vercel.json --project vitalis-web
    ```
 
 4. **Firebase** → Authentication → Settings → Authorized domains → add the frontend domain.
 5. Put the final frontend URL in the API's `CORS_ORIGINS` and redeploy the API
    (comma-separate several; a `*` may stand for a subdomain fragment, e.g.
    `https://vitalis-*.vercel.app` for previews).
+
+Always deploy with these scripts. A plain `vercel --prod` against the API project
+builds the frontend instead, and every `/api` route then returns 404.
 
 Vercel env vars apply to production only unless you add them for Preview too.
 `render.yaml` is kept for running the API on Render instead.
